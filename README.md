@@ -1,25 +1,17 @@
-# Hue on Machlator 0.6.62 (563) — full run log
+# Hue logs: 0.6.62 / 0.6.67 / 0.6.72 (vivo V2408A, Snapdragon 8 Elite, Adreno 830, Android 17)
 
-Game: **Hue** (Steam appid 383270), `Hue.app` — binary is `i386 + x86_64` (universal,
-no arm64 slice), so it runs through the translator.
-Phone: vivo V2408A — Snapdragon 8 Elite (SM8750), Adreno 830, Android 17 (SDK 37), 8 cores
-(0–5 @ 3.53 GHz, 6–7 @ 4.32 GHz), 11121 MiB RAM.
-Machlator: **0.6.62 (563)**, Intel games switch on.
-Run: 2026-12-30 20:42:44 → 20:46:26 (3 m 42 s), ended with `ExitToShell: the program ends itself`.
+Same phone, same game (Hue, Steam appid 383270), same settings, three Machlator builds.
 
-The full log is `machlator_20261230_204244.log` (659 KB, 2914 lines), the same file
-Machlator writes into `Games/Hue/logs/`.
+| file | version | package | fps | GPU busy | NSTimer (UpdatePlayer) |
+|---|---|---|---|---|---|
+| machlator_0.6.62_hue_20261230_204244.log | 0.6.62 | com.K1rAQu.Machlator | 105.9 - 114.0 | 12-32 % | ti=0.0010 |
+| machlator_0.6.67_hue_20261231_133704.log | 0.6.67 (my build, +AOT/callback diagnostics) | com.K1rAQu.Machlator.mine | 115.4 - 120.8 | 85-89 % | ti=0.0010 |
+| machlator_0.6.72_hue_20261231_133506.log | 0.6.72 | com.K1rAQu.Machlator | 59.9 | - | ti=0.0167 |
+| machlator_0.6.72_hue_20261231_133942.log | 0.6.72 | com.K1rAQu.Machlator | 60.0 / 58.4 | 27 % | ti=0.0167 |
 
-## Summary
+The 0.6.72 runs are the current pre-release from the store. 0.6.62 is the older store build.
+On 0.6.72 Hue's own NSTimer is scheduled at 16.667 ms (ti=0.0167) instead of 1 ms (ti=0.0010),
+so the game begins at most 60 frames per second while the GPU is only 27 % busy
+(4.4-4.7 ms per frame); display timing is 120 Hz and the game is told 144 Hz.
 
-- Runs: 60 fps at first, then **105–114 fps** at 1080p (Present frames show 92–121).
-- **GPU 12–32 % busy; GPU gaps 70–89 % of the time.** No `waitUntilCompleted` stalls
-  (0 × 0.0 ms). Frame timer: frames begin late, on average ~10 ms.
-  So the remaining limit is on the CPU (translated) side, not the GPU.
-- **Mouse input not wired**: `[W/MLR_OBJC] Unimplemented ObjC selector:
-  -[PlayerWindowView mouseMoved:]`, `mouseDown:`, `mouseUp:` (10 warnings).
-- 27 weak GL imports unresolved (`glBufferStorage`, `glDispatchCompute`,
-  `glMemoryBarrier`, `glTexStorage2DMultisample`, `glObjectLabel`, ...).
-- Driver self-test: `OpBitcast u64 -> uvec2 is WRONG on this driver` (Adreno).
-- One audio warning: `AudioObjectGetPropertyData 'fsz#' ... property not implemented`.
-- No `[E/` lines.
+See K1rAQu/Machlator issue #298.
